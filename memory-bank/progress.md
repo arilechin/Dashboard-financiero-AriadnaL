@@ -62,13 +62,32 @@
 - **Stack tecnológico en el que actué:** documentación de React, TypeScript, Vite, Tailwind CSS, Recharts, Python, FastAPI, Pydantic y Docker Compose.
 - **Estado actual:** los tres documentos reflejan el código accesible y distinguen implementación de ejecución verificada; en esta fase no se ejecutaron pruebas ni se levantaron servicios.
 
+## 2026-12-10 — Pruebas en contenedores
+
+- **Fase:** verificación de frontend y backend con Compose.
+- **Qué hice:** ejecuté las pruebas y el build en los contenedores activos y comprobé respuestas HTTP del frontend, la salud del backend y el proxy de la API.
+- **Archivos modificados:** `verification.md` y `memory-bank/progress.md`.
+- **Estado actual:** pasaron 15 pruebas de backend y 5 de frontend, así como el build del frontend. El backend emitió una advertencia de deprecación de Starlette/httpx y el build una advertencia de chunk superior a 500 kB. El frontend y `/api/metrics` a través del proxy respondieron HTTP 200; `/health` respondió `{"status":"ok"}`. No se verificó el renderizado ni el consumo de la API en el navegador.
+
+## 2026-12-10 — Acceso al puerto de Codespaces
+
+- **Problema:** Vite devolvía HTTP 403 para el host reenviado de Codespaces, aunque el frontend respondía en localhost.
+- **Cambio:** Compose proporciona el nombre y dominio del Codespace a Vite, que permite solo el host reenviado del puerto 5173. Se actualizaron los README y las instrucciones de verificación.
+- **Verificación:** con el frontend recreado, el host de Codespaces y `/api/metrics` respondieron HTTP 200 al probarlos localmente con la cabecera `Host` correspondiente; un host no autorizado respondió HTTP 403. También pasaron el build, las 5 pruebas y el lint del frontend. El build mantuvo la advertencia de chunk mayor de 500 kB. No se verificó el renderizado ni la conexión externa en el navegador.
+
+## 2026-12-10 — Comprobación de puertos
+
+- **Verificación:** los puertos 5173 y 8000 respondieron HTTP 200 para el frontend, el proxy y las rutas de salud, documentación y métricas. El proxy devolvió 360 movimientos. El puerto 5678 aceptó una conexión TCP, sin probar una sesión de depuración.
+- **Acceso externo:** las URL reenviadas de 5173 y 8000 redirigieron a la autenticación de GitHub sin una sesión de navegador. No se verificaron el acceso autenticado ni el renderizado: no hay navegador automatizado instalado.
+- **Pruebas:** pasaron las 15 pruebas de backend y 5 de frontend; el backend emitió la advertencia de deprecación de Starlette/httpx.
+
 ## Estado actual y próximos pasos
 
 ### Qué funciona y qué está verificado
 
-- En la fase anterior pasó `test_health_endpoint_returns_ok` con `TestClient` y Python 3.14, comprobando HTTP 200 y `{"status": "ok"}`. La prueba está en `backend/tests/test_routes.py`; no equivale a verificar Docker o el dashboard en el navegador.
-- `docker compose config --quiet` validó previamente la configuración de `docker-compose.yml`. El último intento documentado de construcción falló por snapshots de BuildKit, por lo que el arranque completo sigue sin verificarse.
-- El código implementa KPIs, gráficas y rutas de métricas en `frontend/src/App.tsx` y `backend/app/routes.py`; las pruebas restantes y el flujo completo frontend-backend no se ejecutaron en esta fase.
+- Pasaron las 15 pruebas del backend y las 5 del frontend dentro de los contenedores, además del build del frontend.
+- Los servicios de Compose estaban activos; el frontend y el proxy `/api/metrics` respondieron HTTP 200 y `/health` respondió `{"status":"ok"}`.
+- El código implementa KPIs, gráficas y rutas de métricas en `frontend/src/App.tsx` y `backend/app/routes.py`; el renderizado y consumo de la API en el navegador siguen sin verificarse.
 
 ### Deuda técnica
 
@@ -78,6 +97,6 @@
 
 ### Prioridades inmediatas propuestas
 
-1. Resolver el bloqueo de BuildKit y verificar el arranque completo, la conexión del navegador y las pruebas de frontend/backend; el estado previo está documentado en `verification.md`.
+1. Verificar el renderizado y el consumo de datos en el navegador; los resultados actuales de pruebas y HTTP están documentados en `verification.md`.
 2. Corregir y probar el período mostrado, la validación de JSON y la agrupación de fechas con diferentes zonas horarias, conforme a `.agents/rules/frontend-structure.md`.
 3. Evaluar los demás casos límite y la precisión monetaria con pruebas enfocadas; decidir explícitamente si se necesita persistencia antes de introducir una base de datos (`backend/app/routes.py`).

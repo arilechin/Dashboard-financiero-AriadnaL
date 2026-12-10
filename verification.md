@@ -30,6 +30,10 @@ curl -fsSI http://localhost:5173/
 
 La primera petición debe responder `{"status":"ok"}` y la segunda devolver movimientos financieros en JSON. En el navegador también se puede abrir el frontend y la documentación de la API mediante las URLs de la tabla.
 
+En Codespaces, abre el puerto 5173 desde la pestaña **Puertos**. Compose pasa el nombre del Codespace y el dominio de reenvío a Vite para permitir ese host; al cambiar de Codespace, ejecuta `docker compose up -d` de nuevo.
+
+Comprobación del 2026-12-10: los puertos 5173 y 8000 respondieron HTTP 200 para el frontend, el proxy, salud, documentación y métricas; el proxy devolvió 360 movimientos. El puerto 5678 aceptó una conexión TCP, pero no se probó una sesión de depuración. Las URL reenviadas de 5173 y 8000 redirigieron a la autenticación de GitHub sin sesión; el acceso autenticado y el renderizado en navegador no se verificaron.
+
 Para ejecutar las pruebas con las dependencias instaladas por las imágenes:
 
 ```bash
@@ -69,10 +73,10 @@ Configuración y dependencias revisadas: `docker-compose.yml`, `frontend/package
 | Afirmación | Estado | Evidencia / corrección |
 | --- | --- | --- |
 | Compose define frontend y backend y publica los puertos 5173, 8000 y 5678. | ✅ Verificada en código | `docker-compose.yml`; `docker compose config` también valida esa configuración. |
-| El frontend sirve el dashboard con React, TypeScript y Vite. | ✅ Verificada en código | `frontend/package.json`, `frontend/index.html`, `frontend/src/main.tsx` y `frontend/vite.config.ts`. |
-| El frontend obtiene los datos desde la API por `/api/metrics`. | ✅ Verificada en código | `frontend/src/App.tsx`; el proxy `/api` está en `frontend/vite.config.ts`. |
-| El backend es FastAPI/Uvicorn y declara las rutas de salud y métricas indicadas arriba. | ✅ Verificada en código | `backend/app/main.py`, `backend/app/routes.py` y `backend/Dockerfile`. |
+| El frontend sirve el dashboard con React, TypeScript y Vite. | ✅ Verificada parcialmente en ejecución | `frontend/package.json`, `frontend/index.html`, `frontend/src/main.tsx` y `frontend/vite.config.ts`; `http://localhost:5173/` respondió HTTP 200. No se verificó el renderizado en el navegador. |
+| El frontend obtiene los datos desde la API por `/api/metrics`. | ✅ Verificada parcialmente en ejecución | `frontend/src/App.tsx` realiza la solicitud; `http://localhost:5173/api/metrics` respondió HTTP 200 a través del proxy. No se verificó el consumo ni el renderizado de la respuesta en el navegador. |
+| El backend es FastAPI/Uvicorn y declara las rutas de salud y métricas indicadas arriba. | ✅ Verificada parcialmente en ejecución | `backend/app/main.py`, `backend/app/routes.py` y `backend/Dockerfile`; `/health` respondió `{"status":"ok"}` y las pruebas del backend pasaron. No se comprobaron todas las rutas mediante HTTP real. |
 | La aplicación usa una base de datos persistente. | ❌ Incorrecta | Compose solo declara frontend y backend; `backend/app/routes.py` genera movimientos simulados en memoria. |
 | Los movimientos mostrados son datos de 2024. | ❌ Incorrecta / corregida | El encabezado muestra el texto fijo `2024 - Full Year` en `frontend/src/App.tsx`, pero el backend genera fechas respecto a `date.today()` en `backend/app/routes.py`; no se aplica en el frontend un filtro por 2024. |
 | `frontend/.env.example` está disponible para configurar otra API, como indican los README. | ❓ Sin verificar | `README.md` y `README.es.md` lo mencionan, y `frontend/src/App.tsx` lee `VITE_API_BASE_URL`; no se pudo confirmar el contenido/disponibilidad del archivo de ejemplo. |
-| Las pruebas y el build pasan en este entorno. | ❓ Sin verificar | No se pudieron ejecutar: faltan `pytest` y `vitest` en el host. `docker compose config` sí pasó, pero `docker compose up --build -d` se detuvo durante `COPY . .` por un error interno de snapshot de BuildKit, antes de arrancar los servicios. |
+| Las pruebas y el build pasan en este entorno. | ✅ Verificada en contenedores | El 2026-12-10, `docker compose exec -T backend pytest tests` pasó (15 pruebas; una advertencia de deprecación de Starlette/httpx), `docker compose exec -T frontend npm test` pasó (5 pruebas) y `docker compose exec -T frontend npm run build` pasó (advertencia de chunk superior a 500 kB). |
