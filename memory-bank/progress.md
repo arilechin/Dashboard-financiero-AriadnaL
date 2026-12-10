@@ -45,3 +45,39 @@
 - `frontend/package.json` ofrece `test`, `lint` y `build`; `backend/requirements.txt` incluye pytest y httpx sin versiones fijadas. `frontend/Dockerfile` usa `npm install` y `backend/Dockerfile` instala ese archivo: la reproducibilidad de dependencias no está garantizada por versiones fijas en ambos manifiestos.
 - `docker-compose.yml` publica `5173`, `8000` y `5678`; `backend/Dockerfile` inicia debugpy en todas las interfaces y Uvicorn con recarga. Es una configuración de desarrollo cuya exposición requiere revisión antes de otros usos.
 - `README.es.md` y `README.md` documentan el arranque con Compose; `verification.md` registra que el intento anterior falló por snapshots de BuildKit y que faltaban `pytest` y `vitest` en el host. La configuración vuelve a validar, pero eso no demuestra ejecución ni pruebas satisfactorias.
+
+## 2026-12-10 — Verificación del health-check
+
+- **Fase:** verificación del endpoint de salud.
+- **Qué hice:** comprobé que `backend/app/routes.py` ya expone `GET /health`, registrado en `backend/app/main.py`, y reutilicé la prueba existente de `backend/tests/test_routes.py`; no añadí una ruta duplicada ni modifiqué el comportamiento de la aplicación.
+- **Archivos creados o modificados:** solo `memory-bank/progress.md`.
+- **Stack tecnológico en el que actué:** Python, FastAPI y pytest/TestClient; instalé temporalmente las dependencias de `backend/requirements.txt` en un entorno aislado que después eliminé.
+- **Estado actual:** la prueba `test_health_endpoint_returns_ok` pasó y verificó HTTP 200 y `{"status": "ok"}` con Python 3.14 en el host. Emitió una advertencia de deprecación de Starlette sobre `httpx`; no se verificó el arranque con Docker ni se ejecutó el resto de la suite. El Dockerfile del backend usa Python 3.13.
+
+## 2026-12-10 — Documentación del contexto del proyecto
+
+- **Fase:** consolidación del banco de memoria.
+- **Qué hice:** contrasté frontend, backend, configuración y registros de verificación; documenté el producto observado, el stack y el flujo de datos sin modificar la aplicación.
+- **Archivos creados o modificados:** creados `memory-bank/productContext.md`, `memory-bank/techContext.md` y `memory-bank/systemPatterns.md`; actualizado `memory-bank/progress.md` conservando su historial.
+- **Stack tecnológico en el que actué:** documentación de React, TypeScript, Vite, Tailwind CSS, Recharts, Python, FastAPI, Pydantic y Docker Compose.
+- **Estado actual:** los tres documentos reflejan el código accesible y distinguen implementación de ejecución verificada; en esta fase no se ejecutaron pruebas ni se levantaron servicios.
+
+## Estado actual y próximos pasos
+
+### Qué funciona y qué está verificado
+
+- En la fase anterior pasó `test_health_endpoint_returns_ok` con `TestClient` y Python 3.14, comprobando HTTP 200 y `{"status": "ok"}`. La prueba está en `backend/tests/test_routes.py`; no equivale a verificar Docker o el dashboard en el navegador.
+- `docker compose config --quiet` validó previamente la configuración de `docker-compose.yml`. El último intento documentado de construcción falló por snapshots de BuildKit, por lo que el arranque completo sigue sin verificarse.
+- El código implementa KPIs, gráficas y rutas de métricas en `frontend/src/App.tsx` y `backend/app/routes.py`; las pruebas restantes y el flujo completo frontend-backend no se ejecutaron en esta fase.
+
+### Deuda técnica
+
+- `frontend/src/App.tsx` muestra un período fijo que puede diferir de los datos generados y no valida el JSON en ejecución; `frontend/src/lib/financial-utils.ts` puede agrupar una fecha de solo día en el mes anterior según la zona horaria.
+- `frontend/src/components/dashboard/profit-percent-chart.tsx` puede presentar como vacío un conjunto de márgenes cero; `backend/app/routes.py` no valida el orden de fechas y usa `float` para importes.
+- Los datos son simulados y no persisten en el flujo revisado (`backend/app/routes.py`, `docker-compose.yml`). Las dependencias Python no están fijadas en `backend/requirements.txt`; la prueba de salud reciente emitió una advertencia de deprecación de Starlette sobre `httpx`.
+
+### Prioridades inmediatas propuestas
+
+1. Resolver el bloqueo de BuildKit y verificar el arranque completo, la conexión del navegador y las pruebas de frontend/backend; el estado previo está documentado en `verification.md`.
+2. Corregir y probar el período mostrado, la validación de JSON y la agrupación de fechas con diferentes zonas horarias, conforme a `.agents/rules/frontend-structure.md`.
+3. Evaluar los demás casos límite y la precisión monetaria con pruebas enfocadas; decidir explícitamente si se necesita persistencia antes de introducir una base de datos (`backend/app/routes.py`).
