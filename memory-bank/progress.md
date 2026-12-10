@@ -7,3 +7,41 @@
 - **Archivos creados o modificados:** `verification.md`; `memory-bank/progress.md`.
 - **Stack tecnológico revisado:** React 19, TypeScript, Vite, Tailwind CSS y Recharts en frontend; Python 3.13, FastAPI, Uvicorn y debugpy en backend; Docker Compose para los dos servicios. No se encontró configuración de base de datos.
 - **Estado actual:** `docker compose config` pasó y confirmó los servicios/puertos. Las pruebas locales no se ejecutaron porque no están instalados `pytest` ni `vitest`; el build de imágenes falló en BuildKit al preparar snapshots, antes de iniciar la app. El estado funcional en ejecución queda sin verificar.
+
+## 2026-12-10 — Análisis de código y reglas propuestas
+
+- **Fase 2:** análisis de arquitectura, convenciones y riesgos; documentación de reglas.
+- **Qué hice:** revisé frontend, backend, pruebas, configuración y documentación; contrasté la configuración de Compose y el comportamiento de fechas en una zona horaria occidental; redacté guías basadas en los hallazgos sin modificar la aplicación.
+- **Archivos creados o modificados:** `.agents/rules/backend-conventions.md`, `.agents/rules/frontend-structure.md`, `.agents/rules/testing-dx.md`, `.agents/rules/git-workflow.md` y `memory-bank/progress.md`.
+- **Stack tecnológico en el que actué:** documentación de React/TypeScript/Vite/Tailwind/Recharts, Python/FastAPI/Pydantic/Uvicorn, pytest/Vitest y Docker Compose.
+- **Estado actual:** `docker compose config --quiet` pasó. La comprobación de Node con `TZ=America/Los_Angeles` mostró que `2024-02-01` se interpreta localmente como 31 de enero. No se modificó ni se levantó la aplicación en esta fase; las pruebas y el arranque siguen sin verificar como se explica en la entrada anterior y `verification.md`. Algunas entradas del inventario están excluidas por la política de contenido de la organización, por lo que las conclusiones se limitan a los archivos accesibles.
+
+### Arquitectura
+
+- `frontend/index.html` carga `frontend/src/main.tsx`, que monta `frontend/src/App.tsx`; este consulta `/api/metrics`, calcula los KPIs con `frontend/src/lib/financial-utils.ts` y entrega resultados a componentes de `frontend/src/components/dashboard/`. Se observa separación entre cálculo y presentación, no un patrón de arquitectura formal declarado.
+- `frontend/vite.config.ts` proxifica `/api` a `http://backend:8000`; `docker-compose.yml` define los servicios `frontend` y `backend`. `backend/app/main.py` registra el router de `backend/app/routes.py`, donde coexisten modelos, generación, cálculos y endpoints.
+- La fuente actual es simulada: `backend/app/routes.py` genera 360 movimientos con `seed=42` y fechas relativas a `date.today()`; `docker-compose.yml` no define base de datos. Riesgo: no hay persistencia de movimientos en el flujo revisado y el encabezado fijo `2024 - Full Year` de `frontend/src/App.tsx` puede no corresponder al período generado.
+- Riesgo de precisión: el modelo `FinancialMovement` usa `float` y los agregados se redondean en `backend/app/routes.py`; el frontend utiliza `number` en `frontend/src/lib/financial-types.ts`. No se ha validado una precisión monetaria contractual.
+
+### Naming
+
+- El contrato compartido usa `snake_case` (`create_date`, `operation_type`, `business_type`) tanto en `backend/app/routes.py` como en `frontend/src/lib/financial-types.ts`; las métricas internas de React usan `camelCase` (`totalIncome`, `profitPercent`). Riesgo: ambos contratos se mantienen por separado y pueden divergir.
+- Se observan funciones Python en `snake_case` como `filter_movements` en `backend/app/routes.py`, componentes en PascalCase como `KPICard` en `frontend/src/components/dashboard/kpi-card.tsx` y archivos de componentes en kebab-case. `frontend/src/App.tsx` y `frontend/src/components/dashboard/kpi-card.tsx` usan estilos distintos de comillas y punto y coma: no hay una convención uniforme observable para esos detalles.
+
+### Error Handling
+
+- `frontend/src/App.tsx` comprueba `response.ok` y muestra un mensaje si falla la petición, pero descarta los detalles de la excepción y confía en que `response.json()` coincida con `FinancialMovement[]`, sin validación de runtime. Riesgo: respuestas malformadas pueden fallar o producir resultados incorrectos sin diagnóstico específico.
+- `backend/app/routes.py` usa validación de tipos y límites con `Query`, por ejemplo `limit` y `threshold`, pero no comprueba el orden entre `start_date` y `end_date`. `build_metrics_facets` indexa el primer y último elemento, por lo que requiere una lista no vacía; la ruta actual le pasa el generador de 360 elementos.
+- `frontend/src/components/dashboard/profit-percent-chart.tsx` considera que no hay datos si todos los márgenes son cero, aunque existan puntos: riesgo de mostrar un estado vacío para datos válidos. `frontend/src/lib/financial-utils.ts` usa cero como margen cuando no hay ingresos.
+
+### Testing
+
+- `backend/tests/test_routes.py` utiliza pytest y `TestClient` para salud, filtros y rutas agregadas; `frontend/src/lib/financial-utils.test.ts` usa Vitest para KPIs, agrupación entre años y formato. En los archivos de pruebas accesibles no se observan pruebas de componentes o de integración real frontend-proxy-backend.
+- Riesgo de fecha reproducido con Node: `new Date('2024-02-01')` produce 31 de enero local en `America/Los_Angeles`; `frontend/src/lib/financial-utils.ts` usa getters locales para agrupar por mes. La prueba existente en `frontend/src/lib/financial-utils.test.ts` no fija ni compara zonas horarias.
+- El test de comparación en `backend/tests/test_routes.py` comprueba las claves de respuesta, no el valor de los cálculos; el test semanal solo comprueba que haya resultados. La semántica completa y los errores de fechas invertidas no quedan demostrados por esos casos.
+
+### DX
+
+- `frontend/package.json` ofrece `test`, `lint` y `build`; `backend/requirements.txt` incluye pytest y httpx sin versiones fijadas. `frontend/Dockerfile` usa `npm install` y `backend/Dockerfile` instala ese archivo: la reproducibilidad de dependencias no está garantizada por versiones fijas en ambos manifiestos.
+- `docker-compose.yml` publica `5173`, `8000` y `5678`; `backend/Dockerfile` inicia debugpy en todas las interfaces y Uvicorn con recarga. Es una configuración de desarrollo cuya exposición requiere revisión antes de otros usos.
+- `README.es.md` y `README.md` documentan el arranque con Compose; `verification.md` registra que el intento anterior falló por snapshots de BuildKit y que faltaban `pytest` y `vitest` en el host. La configuración vuelve a validar, pero eso no demuestra ejecución ni pruebas satisfactorias.
