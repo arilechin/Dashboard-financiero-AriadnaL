@@ -107,3 +107,13 @@
 1. Verificar el renderizado y el consumo de datos en el navegador; los resultados actuales de pruebas y HTTP están documentados en `verification.md`.
 2. Corregir y probar el período mostrado y la agrupación de fechas con diferentes zonas horarias, conforme a `.agents/rules/frontend-structure.md`.
 3. Evaluar los demás casos límite y la precisión monetaria con pruebas enfocadas; decidir explícitamente si se necesita persistencia antes de introducir una base de datos (`backend/app/routes.py`).
+
+
+## Revisión humana (Ariadna Lechin, 2026-12-10)
+- Revisé el archivo de verificación: busqué varios archivos que menciona y sí existen en el proyecto. Los puertos que dice son los mismos que aparecen en Codespaces.
+- Encendí la app con Docker. Arrancó bien y todas las pruebas salieron bien.
+- La página no se abría en el navegador. El agente encontró la causa y la arregló, y yo revisé qué cambió.
+- Revisé las reglas: hablan de partes reales de esta app, no son consejos generales que sirvan para cualquier proyecto.
+- Confirmé un error que encontró el agente: el título del dashboard dice 2024, pero los datos son de 2025 y 2026.
+- El historial tiene una entrada por cada fase, de la 1 a la 4.
+- Conclusión: lo que generó la IA coincide con el proyecto real. Lo revisé y corregí lo que hacía falta.
