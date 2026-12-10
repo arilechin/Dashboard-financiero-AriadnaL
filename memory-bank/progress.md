@@ -81,22 +81,29 @@
 - **Acceso externo:** las URL reenviadas de 5173 y 8000 redirigieron a la autenticación de GitHub sin una sesión de navegador. No se verificaron el acceso autenticado ni el renderizado: no hay navegador automatizado instalado.
 - **Pruebas:** pasaron las 15 pruebas de backend y 5 de frontend; el backend emitió la advertencia de deprecación de Starlette/httpx.
 
+## 2026-12-10 — Validación del JSON de movimientos
+
+- **Cambio:** el frontend valida la respuesta como `unknown` antes de calcular métricas: array, campos y literales del contrato, fecha de calendario válida e importe finito. Ante JSON inválido se mantiene el estado de error y se registra un diagnóstico sin datos financieros de la respuesta.
+- **Reglas:** `.agents/rules/frontend-structure.md` guió la validación del contrato y el manejo de errores; `.agents/rules/testing-dx.md`, las pruebas de casos inválidos y límites; `.agents/rules/git-workflow.md`, la actualización de la documentación y este registro.
+- **Archivos:** `frontend/src/App.tsx`, `frontend/src/lib/financial-api.ts`, `frontend/src/lib/financial-api.test.ts`, `memory-bank/systemPatterns.md` y `memory-bank/progress.md`.
+- **Verificación:** `docker compose exec -T frontend npm test` pasó (19 pruebas); `npm run lint` y `npm run build` también pasaron en el contenedor. El build mantuvo la advertencia de chunk superior a 500 kB. Las pruebas cubren respuestas válidas y vacías, HTTP y JSON inválidos, campos, literales, fechas y números no finitos; no se verificó el renderizado en navegador.
+
 ## Estado actual y próximos pasos
 
 ### Qué funciona y qué está verificado
 
-- Pasaron las 15 pruebas del backend y las 5 del frontend dentro de los contenedores, además del build del frontend.
+- Pasaron las 15 pruebas del backend y las 19 del frontend dentro de los contenedores, además del build del frontend.
 - Los servicios de Compose estaban activos; el frontend y el proxy `/api/metrics` respondieron HTTP 200 y `/health` respondió `{"status":"ok"}`.
 - El código implementa KPIs, gráficas y rutas de métricas en `frontend/src/App.tsx` y `backend/app/routes.py`; el renderizado y consumo de la API en el navegador siguen sin verificarse.
 
 ### Deuda técnica
 
-- `frontend/src/App.tsx` muestra un período fijo que puede diferir de los datos generados y no valida el JSON en ejecución; `frontend/src/lib/financial-utils.ts` puede agrupar una fecha de solo día en el mes anterior según la zona horaria.
+- `frontend/src/App.tsx` muestra un período fijo que puede diferir de los datos generados; `frontend/src/lib/financial-utils.ts` puede agrupar una fecha de solo día en el mes anterior según la zona horaria.
 - `frontend/src/components/dashboard/profit-percent-chart.tsx` puede presentar como vacío un conjunto de márgenes cero; `backend/app/routes.py` no valida el orden de fechas y usa `float` para importes.
 - Los datos son simulados y no persisten en el flujo revisado (`backend/app/routes.py`, `docker-compose.yml`). Las dependencias Python no están fijadas en `backend/requirements.txt`; la prueba de salud reciente emitió una advertencia de deprecación de Starlette sobre `httpx`.
 
 ### Prioridades inmediatas propuestas
 
 1. Verificar el renderizado y el consumo de datos en el navegador; los resultados actuales de pruebas y HTTP están documentados en `verification.md`.
-2. Corregir y probar el período mostrado, la validación de JSON y la agrupación de fechas con diferentes zonas horarias, conforme a `.agents/rules/frontend-structure.md`.
+2. Corregir y probar el período mostrado y la agrupación de fechas con diferentes zonas horarias, conforme a `.agents/rules/frontend-structure.md`.
 3. Evaluar los demás casos límite y la precisión monetaria con pruebas enfocadas; decidir explícitamente si se necesita persistencia antes de introducir una base de datos (`backend/app/routes.py`).

@@ -23,6 +23,6 @@ La petición concreta se realiza en [App.tsx](../frontend/src/App.tsx). Cuando `
 ## Contrato y límites
 
 - El modelo `FinancialMovement` de [routes.py](../backend/app/routes.py) y la interfaz de [financial-types.ts](../frontend/src/lib/financial-types.ts) comparten `create_date`, `amount`, `operation_type`, `category` y `business_type`; se mantienen en archivos separados.
-- [App.tsx](../frontend/src/App.tsx) verifica `response.ok`, pero no valida el contenido JSON en ejecución antes de calcular las métricas.
+- [financial-api.ts](../frontend/src/lib/financial-api.ts) comprueba el estado HTTP y valida el JSON de movimientos antes de que [App.tsx](../frontend/src/App.tsx) calcule las métricas; las respuestas inválidas producen el estado de error.
 - Las funciones de cálculo son independientes de la presentación y tienen pruebas en [financial-utils.test.ts](../frontend/src/lib/financial-utils.test.ts); [test_routes.py](../backend/tests/test_routes.py) cubre el router con `TestClient`.
 - No se ha identificado una base de datos conectada en [docker-compose.yml](../docker-compose.yml) ni en [routes.py](../backend/app/routes.py). El frontend no lee directamente un almacén persistente.
