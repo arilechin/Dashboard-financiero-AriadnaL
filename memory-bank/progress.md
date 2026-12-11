@@ -117,3 +117,11 @@
 - Confirmé un error que encontró el agente: el título del dashboard dice 2024, pero los datos son de 2025 y 2026.
 - El historial tiene una entrada por cada fase, de la 1 a la 4.
 - Conclusión: lo que generó la IA coincide con el proyecto real. Lo revisé y corregí lo que hacía falta.
+
+## 2026-12-11 — Organización de ramas y especificaciones
+
+- **Fase:** organización de ramas y documentación de especificaciones.
+- **Qué hice:** comprobé las ramas y conservé `feature/frontend-specs`, que partía del mismo commit que `main`; incorporé el brief sin modificar su contenido.
+- **Archivos creados o modificados:** `frontend/specs/pm-brief.md` y `memory-bank/progress.md`.
+- **Stack:** Git y documentación Markdown.
+- **Estado actual:** `main` permanece sin cambios; no se eliminan ramas ni se hace push. No se requieren pruebas de aplicación para estos cambios de documentación.
