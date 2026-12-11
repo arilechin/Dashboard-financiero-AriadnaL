@@ -141,3 +141,19 @@
 - **Archivos creados o modificados:** creados `frontend/specs/api-types.ts` y `frontend/specs/param-types.ts`; actualizado `memory-bank/progress.md`.
 - **Stack:** TypeScript, FastAPI/OpenAPI y Docker Compose.
 - **Estado actual:** la compilación estricta pasó en el contenedor con `--ignoreConfig`, necesario con TypeScript 6 al indicar archivos; el comando solicitado sin esa opción produjo TS5112. La terminal local no tenía TypeScript instalado. La búsqueda de `any` y `object` no encontró coincidencias; no se hizo commit ni push.
+
+## 2026-12-11 — Fase 3: especificación de componentes
+
+- **Fase:** diseño documental de componentes del frontend.
+- **Qué hice:** documenté props, endpoints, estados y casos borde para el filtro, las alertas y la comparativa; respondí las seis dudas con propuestas pendientes de confirmar con el PM.
+- **Archivos creados o modificados:** creado `frontend/specs/components.md`; actualizado `memory-bank/progress.md`, conservando las entradas anteriores.
+- **Stack:** documentación Markdown y tipos TypeScript de las specs; contrato FastAPI/OpenAPI.
+- **Estado actual:** las decisiones y cálculos de interfaz son propuestas, no implementación; no se modificó código de producto ni se hizo commit o push.
+
+## 2026-12-11 — Fase 3: revisión de la especificación de componentes
+
+- **Fase:** especificación documental de componentes.
+- **Qué hice:** revisé la especificación existente frente al brief, la verificación y los tipos; precisé los rangos sin intersección, la validación del umbral y la distinción entre ingresos cero y ausencia de movimientos.
+- **Archivos creados o modificados:** actualizado `frontend/specs/components.md` y añadida esta entrada a `memory-bank/progress.md`, sin alterar las anteriores.
+- **Stack:** Markdown, tipos TypeScript y contrato FastAPI.
+- **Estado actual:** las seis decisiones siguen pendientes de confirmación del PM; no se modificó código de producto ni se hizo commit o push. No se ejecutaron pruebas de aplicación para esta revisión documental.
