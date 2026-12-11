@@ -133,3 +133,11 @@
 - **Archivos creados o modificados:** creado `frontend/specs/verification.md`; actualizado `memory-bank/progress.md`, sin modificar entradas anteriores.
 - **Stack:** Docker Compose, FastAPI/OpenAPI, curl, React y TypeScript.
 - **Estado actual:** `/docs` y los cuatro endpoints respondieron; se comprobaron límites y respuestas vacías. Las propuestas de resolución y las decisiones de negocio pendientes están documentadas; no se creó código de producto ni tipos, ni se hizo commit o push.
+
+## 2026-12-11 — Fase 2: tipos de las especificaciones
+
+- **Fase:** definición de tipos TypeScript para la API.
+- **Qué hice:** contrasté `/docs`, OpenAPI y la verificación existente; definí respuestas y parámetros con documentación de límites y diferencias respecto al PM.
+- **Archivos creados o modificados:** creados `frontend/specs/api-types.ts` y `frontend/specs/param-types.ts`; actualizado `memory-bank/progress.md`.
+- **Stack:** TypeScript, FastAPI/OpenAPI y Docker Compose.
+- **Estado actual:** la compilación estricta pasó en el contenedor con `--ignoreConfig`, necesario con TypeScript 6 al indicar archivos; el comando solicitado sin esa opción produjo TS5112. La terminal local no tenía TypeScript instalado. La búsqueda de `any` y `object` no encontró coincidencias; no se hizo commit ni push.
