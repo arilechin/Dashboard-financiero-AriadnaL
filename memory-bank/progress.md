@@ -125,3 +125,11 @@
 - **Archivos creados o modificados:** `frontend/specs/pm-brief.md` y `memory-bank/progress.md`.
 - **Stack:** Git y documentación Markdown.
 - **Estado actual:** `main` permanece sin cambios; no se eliminan ramas ni se hace push. No se requieren pruebas de aplicación para estos cambios de documentación.
+
+## 2026-12-11 — Fase 1: exploración de la API
+
+- **Fase:** exploración de la API para las especificaciones del frontend.
+- **Qué hice:** comprobé el brief y la rama, arranqué el backend con la imagen local y contrasté `/docs`, OpenAPI, respuestas `curl`, rutas y patrón de fetch; documenté contratos, desajustes y casos borde.
+- **Archivos creados o modificados:** creado `frontend/specs/verification.md`; actualizado `memory-bank/progress.md`, sin modificar entradas anteriores.
+- **Stack:** Docker Compose, FastAPI/OpenAPI, curl, React y TypeScript.
+- **Estado actual:** `/docs` y los cuatro endpoints respondieron; se comprobaron límites y respuestas vacías. Las propuestas de resolución y las decisiones de negocio pendientes están documentadas; no se creó código de producto ni tipos, ni se hizo commit o push.
