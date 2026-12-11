@@ -117,9 +117,9 @@ Las siguientes son propuestas para la especificación, no cambios ya implementad
 
 | Lo que dice el PM | Lo que hace la API | Cómo lo resolvemos en la spec |
 |---|---|---|
-| El rango filtra los datos del dashboard y de la comparativa. | `metrics`, `alerts` y `categories/top` aceptan ambas fechas; `facets` no acepta filtros y devuelve el rango global. Los extremos de fecha son inclusivos. | Especificar fechas opcionales e inclusivas en las peticiones que las admiten; usar facets como referencia global y validar el orden del rango en la interfaz. |
+| El rango filtra los datos del dashboard y de la comparativa. | `metrics`, `alerts` y `categories/top` aceptan ambas fechas; `facets` no acepta filtros y devuelve el rango global. Los extremos de fecha son inclusivos. | Especificar fechas opcionales e inclusivas en las peticiones que las admiten; usar facets como referencia global cuando sus fechas sean válidas y validar el orden del rango en la interfaz. Si facets falla, ocultar la referencia y mantener los inputs operativos. |
 | El umbral es un ratio de `0.01` a `1.0`, por defecto `0.3`. | `threshold` admite `0` y valores mayores que `1`; solo exige `>= 0`. | Especificar validación de interfaz entre `0.01` y `1.0`, inclusive, y default `0.3`, sin atribuir esos límites a la API. |
-| La alerta compara con la media móvil de los tres períodos anteriores. | `alerts` compara con todos los períodos anteriores del resultado filtrado, incluso si hay menos de tres. | No presentar `baseline_average` como media móvil de tres. Proponer calcularla a partir de movimientos filtrados de `metrics`, con agrupación mensual y al menos tres períodos previos; confirmar qué hacer con períodos sin movimientos y con el historial anterior al rango antes de cerrar la spec. |
+| La alerta compara con la media móvil de los tres períodos anteriores. | `alerts` compara con todos los períodos anteriores del resultado filtrado, incluso si hay menos de tres. | No presentar `AlertEntry.baseline_average` de la API como media móvil de tres. Proponer `ClientAlertRow` calculada con movimientos filtrados de `metrics`, con agrupación mensual y tres meses previos completos; la propuesta usa cero para meses sin gastos y excluye historial anterior al rango, pendiente de confirmación del PM. |
 | Se muestra el incremento porcentual. | `increase_ratio` es un ratio decimal, no un porcentaje. | Multiplicar el ratio aplicable por 100 para presentarlo como porcentaje; si se calcula la media móvil en cliente, calcular también el incremento con esa misma media. |
 | Cinco categorías principales de ingreso y porcentaje sobre el total del grupo. | `categories/top` devuelve `total_amount` pero no el total del grupo ni el porcentaje; por defecto consulta gastos. El dataset actual solo tiene dos categorías de ingreso. | Pedir `operation_type=income`, `limit=5` y una petición por `business_type`; obtener el denominador de **todos** los ingresos filtrados del grupo, por ejemplo de `metrics` filtrados por `business_type` en cliente, no solo de las cinco categorías. Calcular el porcentaje y contemplar total cero y menos de cinco resultados. |
 | Comparar gráficamente el ingreso total de B2B y B2C. | `categories/top` filtra por grupo, pero no devuelve el total de todas las categorías; `metrics` devuelve cada movimiento con su grupo, aunque no acepta `business_type` como filtro declarado. | Proponer sumar todos los movimientos `income` de cada grupo y rango desde `metrics` para el gráfico y los denominadores. |
@@ -127,13 +127,13 @@ Las siguientes son propuestas para la especificación, no cambios ya implementad
 
 ## Casos borde observados
 
-1. Un rango futuro sin movimientos devuelve HTTP 200 y `[]` en metrics, alerts y categories/top; mostrar un estado vacío explícito, no un error.
+1. Un rango futuro sin movimientos devuelve HTTP 200 y `[]` en metrics, alerts y categories/top; mostrar estados vacíos explícitos, no un error. En la comparativa, el gráfico muestra barras a cero etiquetadas «Sin ingresos».
 2. `start_date=2027-01-01&end_date=2026-01-01` devuelve HTTP 200 y `[]` en metrics: el backend no valida el orden. La interfaz debe distinguir un rango invertido de un resultado vacío.
 3. `start_date=2026-02-30` devuelve HTTP 422; validar fechas reales y comunicar el error.
 4. `threshold=-0.01` devuelve HTTP 422; `0` y `1.01` devuelven HTTP 200 aunque estén fuera de los límites pedidos por el PM.
 5. `limit=0` y `limit=21` devuelven HTTP 422; el rango aceptado es 1–20.
 6. La media histórica de alerts no produce alerta con un solo período o con base cero. Para el porcentaje por categoría, un total de ingresos cero también requiere evitar dividir entre cero.
-7. El cálculo de facets accede al primer y último movimiento sin comprobar si la lista está vacía; el generador actual siempre produce 360, pero el comportamiento ante un dataset realmente vacío no está cubierto por esta prueba.
+7. El cálculo de facets accede al primer y último movimiento sin comprobar si la lista está vacía; el generador actual siempre produce 360, pero el comportamiento ante un dataset realmente vacío no está cubierto por esta prueba. Si facets falla o tiene fechas inválidas, ocultar la referencia, comunicar el error y mantener los inputs operativos; las alertas no se calculan sin límites válidos.
 
 ## Dudas por funcionalidad
 

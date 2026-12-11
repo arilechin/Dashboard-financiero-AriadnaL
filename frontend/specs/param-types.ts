@@ -1,11 +1,19 @@
-import type { BusinessType, OperationType } from "./api-types";
+import type { BusinessType, Category, OperationType } from "./api-types";
 
-/** Filtros de fecha aceptados por alerts y categories/top. */
+/** Filtros de fecha aceptados por metrics, alerts y categories/top. */
 export interface DateRangeFilter {
   /** Inicio inclusivo; fecha válida en formato YYYY-MM-DD. Omitir para no limitar el inicio. */
   start_date?: string;
   /** Fin inclusivo; fecha válida en formato YYYY-MM-DD. Omitir para no limitar el fin. */
   end_date?: string;
+}
+
+/** Parámetros de query de GET /api/metrics. */
+export interface MetricsParams extends DateRangeFilter {
+  /** Categoría opcional; al omitirla incluye todas las categorías. */
+  category?: Category;
+  /** Operación opcional: income u outcome; al omitirla incluye ambas. */
+  operation_type?: OperationType;
 }
 
 /** Parámetros de query de GET /api/metrics/alerts. */

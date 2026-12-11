@@ -157,3 +157,19 @@
 - **Archivos creados o modificados:** actualizado `frontend/specs/components.md` y añadida esta entrada a `memory-bank/progress.md`, sin alterar las anteriores.
 - **Stack:** Markdown, tipos TypeScript y contrato FastAPI.
 - **Estado actual:** las seis decisiones siguen pendientes de confirmación del PM; no se modificó código de producto ni se hizo commit o push. No se ejecutaron pruebas de aplicación para esta revisión documental.
+
+## 2026-12-11 — Fase 4: README del contrato de datos
+
+- **Fase:** documentación del contrato de datos del frontend.
+- **Qué hice:** renombré el componente documentado a `DateRangePicker` sin cambiar el tipo `DateRangeFilter`; documenté endpoints, tipos, parámetros, cálculos, casos límite y decisiones pendientes.
+- **Archivos creados o modificados:** creado `frontend/specs/README.md`; actualizados `frontend/specs/components.md` y `memory-bank/progress.md`, conservando las entradas anteriores.
+- **Stack:** Markdown, TypeScript y Docker Compose.
+- **Estado actual:** pasaron en Docker `npx tsc --noEmit --strict --ignoreConfig specs/api-types.ts specs/param-types.ts` y `npx tsc --noEmit`. El segundo usa la configuración raíz sin archivos directos y no comprueba por sí solo los proyectos referenciados. No se modificó código de producto ni se hizo commit o push.
+
+## 2026-12-11 — Corrección de las especificaciones tras lectura en frío
+
+- **Fase:** revisión del contrato y de las especificaciones del frontend.
+- **Qué hice:** añadí tipos para errores 422, alertas calculadas y parámetros de métricas; documenté reglas comunes y armonicé el tratamiento de facetas, alertas, errores parciales y gráficos sin ingresos.
+- **Archivos creados o modificados:** actualizados `frontend/specs/api-types.ts`, `frontend/specs/param-types.ts`, `frontend/specs/README.md`, `frontend/specs/components.md`, `frontend/specs/verification.md` y `memory-bank/progress.md`.
+- **Stack:** TypeScript, Markdown y Docker Compose.
+- **Estado actual:** `docker compose run --rm frontend npx tsc --noEmit --strict --ignoreConfig specs/api-types.ts specs/param-types.ts` pasó; las reglas de interfaz son propuestas pendientes del PM. No se modificó código de producto ni se hizo commit o push.

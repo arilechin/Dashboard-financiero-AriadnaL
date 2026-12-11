@@ -45,6 +45,43 @@ export interface AlertEntry {
 export type AlertsResponse = AlertEntry[];
 
 /**
+ * Fila de alerta calculada en el cliente, no devuelta por /alerts.
+ * baseline_average es la media de gastos de los tres meses anteriores completos.
+ */
+export interface ClientAlertRow {
+  /** Mes evaluado, en formato YYYY-MM. */
+  period: string;
+  /** Total de gastos del mes evaluado. */
+  outcome_total: number;
+  /** Media de gastos de los tres meses de calendario anteriores. */
+  baseline_average: number;
+  /** Incremento respecto a la media como ratio, no porcentaje. */
+  increase_ratio: number;
+  /** Indica que el mes evaluado solo está parcialmente dentro del intervalo efectivo. */
+  is_partial: boolean;
+}
+
+/** Un error de validación devuelto por la API en una respuesta HTTP 422. */
+export interface ValidationErrorItem {
+  /** Ubicación del error en la petición. */
+  loc: (string | number)[];
+  /** Mensaje de validación. */
+  msg: string;
+  /** Identificador del tipo de error. */
+  type: string;
+  /** Valor recibido; se usa unknown porque su forma depende de la entrada y requiere validación. */
+  input?: unknown;
+  /** Contexto del error; se usa unknown porque su contenido varía y requiere validación. */
+  ctx?: unknown;
+}
+
+/** Cuerpo de una respuesta HTTP 422 de validación de la API. */
+export interface ValidationErrorResponse {
+  /** Errores de validación detectados. */
+  detail: ValidationErrorItem[];
+}
+
+/**
  * Categoría devuelta por GET /api/metrics/categories/top.
  * La respuesta no incluye porcentaje ni total del grupo; ver verification.md.
  */
